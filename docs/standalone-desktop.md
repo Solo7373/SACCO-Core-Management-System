@@ -61,6 +61,10 @@ is per-user, installs under `%LOCALAPPDATA%\Programs\SCMS`, and creates Desktop
 and Start Menu shortcuts. It is unsigned, so Windows SmartScreen may warn on the
 first run.
 
+To start the app, double-click the **SCMS** shortcut, or run
+`%LOCALAPPDATA%\Programs\SCMS\SCMS.exe` directly from the install folder. No
+terminal, command prompt, system Java, or system PostgreSQL is needed.
+
 The Visual C++ runtime DLLs that PostgreSQL needs are installed next to the
 bundled PostgreSQL binaries, so the target PC does not need a separate Microsoft
 Visual C++ Redistributable installation.
