@@ -92,6 +92,18 @@
         </dependency>
     </dependencies>
 
+    <profiles>
+        <!-- Build the desktop bundle without touching the JAR used by a running
+             development instance on Windows. -->
+        <profile>
+            <id>standalone</id>
+            <build>
+                <directory>${project.basedir}/target-standalone</directory>
+                <finalName>sacco-core-management-standalone</finalName>
+            </build>
+        </profile>
+    </profiles>
+
     <build>
         <plugins>
             <plugin>

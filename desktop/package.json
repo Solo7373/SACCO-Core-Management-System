@@ -1,19 +1,24 @@
 {
   "name": "sacco-core-management",
   "version": "1.0.0",
-  "description": "SACCO Core Management System - Desktop Application",
+  "description": "SCMS - SACCO Core Management System desktop application",
+  "author": "SCMS",
   "main": "main.js",
   "scripts": {
+    "build:backend": "mvn -q -Pstandalone -DskipTests -f ../pom.xml clean package",
+    "prepare-runtime": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prepare-runtime.ps1",
     "start": "electron .",
-    "build:win": "electron-builder --win --x64",
-    "build:dir": "electron-builder --win --x64 --dir"
+    "build:dir": "npm run build:backend && npm run prepare-runtime && electron-builder --win --x64 --dir",
+    "build:win": "npm run build:backend && npm run prepare-runtime && electron-builder --win --x64"
   },
   "build": {
     "appId": "com.sacco.coremanagement",
     "productName": "SCMS",
+    "artifactName": "SCMS-Setup-${version}.${ext}",
+    "asar": false,
     "directories": {
       "output": "dist",
-      "buildResources": "build"
+      "buildResources": "build-resources"
     },
     "files": [
       "main.js",
@@ -22,8 +27,16 @@
     ],
     "extraResources": [
       {
-        "from": "../target/sacco-core-management-1.0-SNAPSHOT.jar",
-        "to": "backend/sacco-core-management.jar"
+        "from": "build/runtime",
+        "to": "runtime"
+      },
+      {
+        "from": "build/pgsql",
+        "to": "pgsql"
+      },
+      {
+        "from": "build/backend",
+        "to": "backend"
       }
     ],
     "win": {
@@ -38,12 +51,16 @@
     },
     "nsis": {
       "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "SCMS",
       "installerIcon": "icon.ico",
-      "uninstallerIcon": "icon.ico"
+      "uninstallerIcon": "icon.ico",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
     }
   },
   "devDependencies": {

@@ -150,6 +150,7 @@ sacco:
       endpoint: ${SACCO_BACKUP_CLOUD_ENDPOINT:}
       retry-interval-ms: ${SACCO_BACKUP_CLOUD_RETRY_INTERVAL_MS:60000}
       initial-delay-ms: ${SACCO_BACKUP_CLOUD_INITIAL_DELAY_MS:30000}
+      max-backoff-ms: ${SACCO_BACKUP_CLOUD_MAX_BACKOFF_MS:900000}
     # Leave blank to auto-detect the PostgreSQL 16/15/14 installation.
     pg-dump: ${SACCO_PG_DUMP:}
 

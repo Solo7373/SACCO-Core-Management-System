@@ -7,7 +7,7 @@ This is a modern web-based application to handle all transactions in a SACCO wit
 - Java 21 and Spring Boot 3.2
 - PostgreSQL 16
 - React frontend
-- Electron desktop wrapper
+- Electron desktop wrapper with a bundled Java 21 runtime and PostgreSQL 16
 
 ## Local setup
 
@@ -92,15 +92,31 @@ more.
 See [`docs/system-setup.md`](docs/system-setup.md) for the complete walkthrough,
 access rules and API examples.
 
-### Desktop build
+### Standalone desktop build
+
+The desktop build bundles the backend, a private Java runtime and PostgreSQL.
+The target PC does not need Java, PostgreSQL or Node.js installed, and the app
+runs on one PC only over loopback addresses.
 
 ```powershell
 cd desktop
 npm install
-npm run build:dir
+npm run build:win    # NSIS installer: dist/SCMS-Setup-1.0.0.exe
+# npm run build:dir  # unpacked test build only: dist/win-unpacked/SCMS.exe
 ```
 
-`target/`, `desktop/dist/`, `backups/`, and `uploads/` are local build or runtime data and are not committed.
+The building PC needs JDK 21, PostgreSQL 16, Maven and Node.js. Runtime data is
+stored per user under `%APPDATA%\SCMS`; `config.json`, database files, uploads,
+logs, backups, credentials and the installer are never committed.
+
+Core SACCO operations and local/external backups work offline. SMS, WhatsApp,
+Gmail reminders, Google Drive backups and provider connection tests require
+internet and configured credentials. See
+[`docs/standalone-desktop.md`](docs/standalone-desktop.md) for install, data
+migration, offline/online behaviour, upgrade and troubleshooting details.
+
+`target/`, `target-standalone/`, `desktop/build/`, `desktop/dist/`,
+`backups/`, and `uploads/` are local build or runtime data and are not committed.
 
 ## Integrations
 

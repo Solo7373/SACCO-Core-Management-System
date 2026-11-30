@@ -12,6 +12,12 @@ migration `V16__system_setup.sql`. Secrets are **not** stored in that row:
 Google credentials are written to a protected directory outside the repository
 and the database only records their path.
 
+The standalone one-PC build keeps its database, uploads and backups under
+`%APPDATA%\SCMS`; see
+[`standalone-desktop.md`](standalone-desktop.md) for installation and data
+migration. Core operations and local backups work without internet. Google
+Drive, Gmail, SMS, WhatsApp and voice setup and delivery require internet.
+
 ---
 
 ## 1. What is blocked

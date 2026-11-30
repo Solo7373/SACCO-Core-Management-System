@@ -1,9 +1,11 @@
 # Build output
 target/
+target-standalone/
 *.class
 *.jar
 *.war
 desktop/dist/
+desktop/build/
 frontend/dist/
 
 # Runtime data

@@ -76,6 +76,9 @@ public class BackupService {
     @Value("${sacco.backup.cloud.retry-interval-ms:60000}")
     private long cloudRetryIntervalMs;
 
+    @Value("${sacco.backup.cloud.max-backoff-ms:900000}")
+    private long cloudMaxBackoffMs;
+
     @Value("${sacco.backup.scheduler.enabled:true}")
     private boolean automaticSchedulerEnabled;
 
@@ -339,6 +342,12 @@ public class BackupService {
     }
 
     private int processQueueInternal() {
+        // Keep the persistent queue intact, but do not hammer a target that has
+        // not been configured yet. Uploads resume automatically once Drive, an
+        // HTTP endpoint or a cloud directory is configured.
+        if (!isCloudConfigured()) {
+            return 0;
+        }
         if (!cloudRunning.compareAndSet(false, true)) {
             return 0;
         }
@@ -412,17 +421,33 @@ public class BackupService {
                     "Tier 3 upload completed to " + job.getTargetPath());
         } catch (Exception ex) {
             int attempts = job.getAttempts() == null ? 1 : job.getAttempts();
-            long backoffSeconds = Math.min(Math.max(attempts, 1) * 60L,
-                    Math.max(cloudRetryIntervalMs / 1000, 60));
+            String message = ex.getMessage() == null ? "Unknown cloud upload failure" : ex.getMessage();
+
+            // A missing snapshot will never become available again. Retrying it
+            // only fills the audit trail and the log with permanent failures.
+            if (message.startsWith("Local snapshot no longer exists")) {
+                job.setStatus("FAILED");
+                job.setCompletedAt(LocalDateTime.now());
+                job.setErrorMessage(truncate(message, 1900));
+                job.setNextAttemptAt(null);
+                backupJobRepository.save(job);
+                auditService.logEvent(0L, "BACKUP_CLOUD_FAILED", "BACKUP_JOB", job.getJobId(),
+                        truncate(message, 700));
+                log.warn("Tier 3 cloud upload abandoned: {}", message);
+                return;
+            }
+
+            long maxBackoffSeconds = Math.max(cloudMaxBackoffMs / 1000, 60);
+            long backoffSeconds = Math.min(Math.max(attempts, 1) * 60L, maxBackoffSeconds);
             job.setStatus("RETRYING");
-            job.setErrorMessage(truncate(ex.getMessage(), 1900));
+            job.setErrorMessage(truncate(message, 1900));
             job.setNextAttemptAt(now.plusSeconds(backoffSeconds));
             backupJobRepository.save(job);
             if (attempts == 1 || attempts % 10 == 0) {
                 auditService.logEvent(0L, "BACKUP_CLOUD_RETRY", "BACKUP_JOB", job.getJobId(),
-                        "Tier 3 retry scheduled after: " + truncate(ex.getMessage(), 700));
+                        "Tier 3 retry scheduled after: " + truncate(message, 700));
             }
-            log.warn("Tier 3 cloud upload attempt {} failed: {}", attempts, ex.getMessage());
+            log.warn("Tier 3 cloud upload attempt {} failed: {}", attempts, message);
         }
     }
 
