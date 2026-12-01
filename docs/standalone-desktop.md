@@ -63,7 +63,8 @@ first run.
 
 To start the app, double-click the **SCMS** shortcut, or run
 `%LOCALAPPDATA%\Programs\SCMS\SCMS.exe` directly from the install folder. No
-terminal, command prompt, system Java, or system PostgreSQL is needed.
+terminal, command prompt, system Java, or system PostgreSQL is needed. From the
+source folder, `Run SCMS.cmd` starts or focuses the installed app as well.
 
 The Visual C++ runtime DLLs that PostgreSQL needs are installed next to the
 bundled PostgreSQL binaries, so the target PC does not need a separate Microsoft

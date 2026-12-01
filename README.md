@@ -109,6 +109,13 @@ The building PC needs JDK 21, PostgreSQL 16, Maven and Node.js. Runtime data is
 stored per user under `%APPDATA%\SCMS`; `config.json`, database files, uploads,
 logs, backups, credentials and the installer are never committed.
 
+### Run the installed app
+
+Double-click `Run SCMS.cmd` in the project folder, or the **SCMS** shortcut on
+the Desktop or Start Menu. The launcher starts the installed app directly, with
+no terminal or command prompt. If SCMS is already running in the notification
+area, the same file brings its window back.
+
 Core SACCO operations and local/external backups work offline. SMS, WhatsApp,
 Gmail reminders, Google Drive backups and provider connection tests require
 internet and configured credentials. See
